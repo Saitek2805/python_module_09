@@ -41,7 +41,7 @@ class SpaceMission(BaseModel):
     
     @model_validator(mode="after")
     def check_mission_leader(self) -> Self:
-        if not self.mission_id.startswith("M"):
+        if not self.crew.:
              raise ValueError(
                  "Must have at least one Commander or Captain")
         return self
