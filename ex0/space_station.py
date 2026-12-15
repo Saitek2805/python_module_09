@@ -9,7 +9,7 @@ class SpaceStation(BaseModel):
     crew_size: int = Field(ge=1, le=20)
     power_level: float = Field(ge=0, le=100)
     oxygen_level: float = Field(ge=0, le=100)
-    last_maintenance: date
+    last_maintenance: date = Field()
     is_operational: bool = Field(default=True)
     notes: str | None = Field(max_length=200, default=None)
 
@@ -33,6 +33,7 @@ def main() -> None:
     print("Crew:", station.crew_size, "people")
     print("Power:", f"{station.power_level}%")
     print("Oxygen:", f"{station.oxygen_level}%")
+    # print("maintenance", f"{station.last_maintenance}")
     print("Status:", "Operational" if station.is_operational
           else "Not operational")
 

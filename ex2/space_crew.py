@@ -14,11 +14,11 @@ class Rank(Enum):
 
 
 class CrewMember(BaseModel):
-    member_id: str = Field(min_length=3,max_length=10)
-    name: str = Field(min_length=2,max_length=50)
+    member_id: str = Field(min_length=3, max_length=10)
+    name: str = Field(min_length=2, max_length=50)
     rank: Rank
     age: int = Field(ge=18, le=80)
-    specialization: str = Field(min_length=3,max_length=30)
+    specialization: str = Field(min_length=3, max_length=30)
     years_experience: int = Field(ge=0, le=50)
     is_active: bool = Field(default=True)
 
@@ -31,28 +31,28 @@ class SpaceMission(BaseModel):
     duration_days: int = Field(ge=1, le=3650)
     crew: List[CrewMember] = Field(min_length=1, max_length=12)
     mission_status: str = Field(default="planned")
-    budget_millions: float = Field(ge=1,le=10000)
+    budget_millions: float = Field(ge=1, le=10000)
 
     @model_validator(mode="after")
     def check_mission_id(self) -> Self:
         if not self.mission_id.startswith("M"):
-             raise ValueError("Mission ID must start with 'M'")
+            raise ValueError("Mission ID must start with 'M'")
         return self
-    
+
     @model_validator(mode="after")
     def check_mission_leader(self) -> Self:
         if not any(member.rank in (Rank.COMMANDER, Rank.CAPTAIN)
-               for member in self.crew):
-             raise ValueError(
-                 "Must have at least one Commander or Captain")
+                   for member in self.crew):
+            raise ValueError(
+                "Must have at least one Commander or Captain")
         return self
 
     @model_validator(mode="after")
     def check_mission_experience(self) -> Self:
         if self.duration_days > 365:
             experienced = sum(
-            member.years_experience >= 5
-            for member in self.crew)
+                member.years_experience >= 5
+                for member in self.crew)
         if experienced / len(self.crew) < 0.5:
             raise ValueError(
                 "Long missions (> 365 days) need 50% "
@@ -62,16 +62,14 @@ class SpaceMission(BaseModel):
     @model_validator(mode="after")
     def check_crew_status(self) -> Self:
         if not all(member.is_active for member in self.crew):
-             raise ValueError("All crew members must be active")
+            raise ValueError("All crew members must be active")
         return self
-
 
 
 def main() -> None:
     print("Space Mission Crew Validation")
     print("=========================================")
 
-    # First instance: Valid mission
     try:
         valid_crew = [
             CrewMember(
@@ -96,7 +94,7 @@ def main() -> None:
                 rank=Rank.OFFICER,
                 age=30,
                 specialization="Engineering",
-                years_experience=6
+                years_experience=6,
             )
         ]
 
@@ -126,11 +124,10 @@ def main() -> None:
             )
 
     except ValidationError as error:
-        print(error)
+        print(error.errors()[0]["msg"])
 
     print("=========================================")
 
-    # Second instance: Invalid mission
     try:
         invalid_crew = [
             CrewMember(
@@ -170,4 +167,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

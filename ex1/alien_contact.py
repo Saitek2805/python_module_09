@@ -14,7 +14,7 @@ class ContactType(Enum):
 
 class AlienContact(BaseModel):
     contact_id: str = Field(min_length=5, max_length=15)
-    timestamp: date
+    timestamp: date = Field()
     location: str = Field(min_length=3, max_length=300)
     contact_type: ContactType
     signal_strength: float = Field(ge=0, le=10)
@@ -84,10 +84,10 @@ def main() -> None:
             contact_id="AC_2024_002",
             timestamp=date.now(),
             location="Nevada Desert",
-            contact_type=ContactType.TELEPATHIC,
+            contact_type=ContactType.PHYSICAL,
             signal_strength=5.0,
             duration_minutes=20,
-            witness_count=2
+            witness_count=2,
         )
     except ValidationError as error:
         print(error.errors()[0]["msg"])
